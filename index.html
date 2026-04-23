@@ -88,26 +88,67 @@
     text-decoration: underline;
   }
 
-  /* セクション */
+  /* セクション（アコーディオン対応） */
   .section {
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 32px;
-    margin-bottom: 28px;
+    padding: 24px 32px;
+    margin-bottom: 16px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
-  .section h2 {
+  details.section > summary {
+    cursor: pointer;
+    list-style: none;
     font-size: 1.3rem;
+    font-weight: 700;
     color: var(--primary);
-    margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 3px solid var(--accent);
+    padding: 4px 0;
+    border-bottom: 3px solid transparent;
     display: flex;
     align-items: center;
     gap: 10px;
+    padding-right: 50px;
+    position: relative;
+    transition: border-color 0.2s, color 0.2s;
+    user-select: none;
   }
-  .section h2 .num {
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::marker { display: none; }
+  details.section > summary::after {
+    content: '＋';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 700;
+    transition: transform 0.2s;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg);
+  }
+  details.section[open] > summary::after {
+    content: '−';
+    background: var(--accent);
+    color: #fff;
+  }
+  details.section > summary:hover {
+    color: var(--primary-light);
+  }
+  details.section[open] > summary {
+    border-bottom-color: var(--accent);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  details.section > summary .num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -360,11 +401,36 @@
     margin-top: 40px;
   }
 
+  /* 開閉ボタン */
+  .accordion-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+  }
+  .accordion-controls button {
+    padding: 8px 16px;
+    border: 1px solid var(--primary);
+    background: var(--card-bg);
+    color: var(--primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+  }
+  .accordion-controls button:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
   /* 印刷用 */
   @media print {
     body { background: #fff; }
     .header { background: var(--primary); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .section { box-shadow: none; break-inside: avoid; }
+    details.section { display: block !important; }
+    details.section > * { display: block !important; }
   }
 </style>
 </head>
@@ -381,6 +447,7 @@
 <!-- 目次 -->
 <div class="toc">
   <h2>目次</h2>
+  <p style="font-size:0.9rem; color:var(--text-light); margin-bottom:12px;">各項目をクリックするとそのセクションが展開されます。セクションのタイトル（＋／−）をクリックしても個別に開閉できます。</p>
   <ol>
     <li><a href="#sec1">配偶者居住権とは何か</a></li>
     <li><a href="#sec2">相続税法の条文（相続税法23条の2）</a></li>
@@ -394,9 +461,15 @@
   </ol>
 </div>
 
+<!-- 開閉ボタン -->
+<div class="accordion-controls">
+  <button id="expand-all" type="button">すべて開く</button>
+  <button id="collapse-all" type="button">すべて閉じる</button>
+</div>
+
 <!-- セクション1 -->
-<div class="section" id="sec1">
-  <h2><span class="num">1</span> 配偶者居住権とは何か</h2>
+<details class="section" id="sec1">
+  <summary><span class="num">1</span> 配偶者居住権とは何か</summary>
 
   <p>配偶者居住権は、<strong>令和2年（2020年）4月1日</strong>に施行された改正民法で新しく作られた制度です（<strong>民法1028条〜1036条</strong>）。</p>
 
@@ -445,49 +518,125 @@
 
   <div class="warning-box">
     <div class="warning-title">民法1028条第1項ただし書き — 配偶者以外と共有の場合は配偶者居住権が成立しない</div>
-    民法第1028条第1項には、配偶者居住権の成立について以下のただし書きがあります。<br>
+    民法第1028条第1項は、配偶者居住権の成立について以下のただし書きを定めています。<br>
     <br>
     「<strong>ただし、被相続人が相続開始の時に居住建物を配偶者以外の者と共有していた場合にあっては、この限りでない。</strong>」<br>
     <br>
     つまり、被相続人が配偶者以外の者（子、兄弟、第三者など）と建物を共有していた場合、<strong>配偶者居住権は成立しません</strong>。遺言書で配偶者居住権を設定しようとしても、民法上の要件を満たさないため無効となります。
   </div>
 
-  <h3>本件事例の整理</h3>
-  <p>本件事例の所有関係：</p>
+  <h3>ただし書きの立法趣旨</h3>
+  <p>法制審議会民法（相続関係）部会の議論・法務省資料によれば、ただし書きの趣旨は以下のとおりです。</p>
   <ul class="feature-list">
-    <li>建物：<strong>長男が2/3、被相続人（夫）が1/3</strong>の共有</li>
-    <li>土地：<strong>被相続人（夫）の単独所有</strong></li>
+    <li>配偶者居住権は「居住建物の全部」について無償の使用収益を認める強力な権利であり、他の共有者は共有持分に応じた使用権しか有していない。配偶者による無償使用を他の共有者に受忍させることは酷</li>
+    <li>配偶者居住権は原則として終身にわたる長期の権利のため、他の共有者の持分権を過度に制限する</li>
+    <li>被相続人ですら持分に応じた利用権しか有していなかったものを、相続を契機として第三者の権利を制約する形で強化することは相当でない</li>
+    <li>このため、他の共有者の権利保護の観点から、被相続人と配偶者以外との共有の場合は配偶者居住権の成立を排除している</li>
   </ul>
 
-  <p>建物が長男（配偶者以外の者）と共有されているため、<strong>民法1028条第1項ただし書きにより、夫が亡くなった場合に妻（お母様）の配偶者居住権は成立しません</strong>。</p>
+  <h3>建物共有と土地共有の取扱いの違い（重要な論点）</h3>
 
   <div class="point-box">
-    <div class="point-title">長男との折り合いが悪い場合の代替的な対応策</div>
-    配偶者居住権が成立しない以上、妻（お母様）の居住を確保するためには、遺言書で以下のいずれかを検討する必要があります。<br>
+    <div class="point-title">民法1028条ただし書きは「居住建物」の共有のみを問題にする</div>
+    ただし書きの条文は「<strong>被相続人が相続開始の時に居住建物を配偶者以外の者と共有していた場合</strong>」と規定しており、土地（敷地）の共有については何ら規定していません。<br>
     <br>
-    <strong>(1) 夫の建物持分1/3を妻に遺贈する</strong>：この場合も、長男の2/3持分が残るため、建物全体の所有関係は「長男2/3・妻1/3」の共有となります。妻が単独で居住することについて、長男の同意が得られないリスクは残ります。<br>
+    したがって、<strong>建物が被相続人単独所有（または被相続人と配偶者のみの共有）であれば、土地が第三者と共有であっても、建物について配偶者居住権は成立し得ます</strong>。<br>
     <br>
-    <strong>(2) 家族信託の設定</strong>：信託契約により、夫の建物持分1/3の受益権を妻に、残余財産の帰属権利者を長男に設定する方法。妻の居住を信託契約で守ることができます。<br>
+    この場合、敷地利用権の範囲は被相続人の土地持分に及ぶ権利として処理され、相続税法23条の2の評価上は建物持分と土地持分のいずれか低い割合を用いて算定します。
+  </div>
+
+  <table>
+    <tr><th>建物の所有形態</th><th>土地の所有形態</th><th>配偶者居住権の成否</th></tr>
+    <tr><td>被相続人の単独所有</td><td>単独所有／共有（問わない）</td><td class="amount">○ 成立</td></tr>
+    <tr><td>被相続人と配偶者の共有</td><td>単独所有／共有（問わない）</td><td class="amount">○ 成立</td></tr>
+    <tr><td><strong>被相続人と第三者（子等）の共有</strong></td><td>単独所有／共有（問わない）</td><td class="amount"><strong>× 不成立</strong></td></tr>
+    <tr><td>被相続人・配偶者・第三者の3者共有</td><td>単独所有／共有（問わない）</td><td class="amount">× 不成立</td></tr>
+  </table>
+
+  <p class="note">※持分の大小（1/3、1/2、2/3等）による区別はありません。ただし書きは「共有していた場合」とのみ規定しており、共有者（配偶者以外の者）が存在すればその持分比率を問わず成立不可となります。</p>
+
+  <h3>建物と土地は別個の不動産（重要な法的整理）</h3>
+  <ul class="feature-list">
+    <li>日本法は建物と土地を<strong>別個の不動産</strong>として扱います（不動産登記法2条）</li>
+    <li>「敷地権」は区分所有建物（マンション）固有の概念であり、一戸建ての建物と土地は別個に評価・登記されます</li>
+    <li>配偶者居住権は「建物」に対する権利。民法1031条により建物について登記が可能（対抗要件）</li>
+    <li>敷地利用権は、民法上明文規定がなく、配偶者居住権を現実に行使するために建物の敷地を使用する必要があるという<strong>解釈上の付随的権利</strong>（法定敷地利用権的性格）</li>
+    <li>相続税法23条の2が敷地利用権の評価を規定しているのも、配偶者居住権が成立することを前提にした制度設計</li>
+    <li>建物の配偶者居住権が成立しなければ、<strong>敷地利用権も発生しない</strong>（付随性の帰結）</li>
+  </ul>
+
+  <h3>本件事例への当てはめ</h3>
+
+  <div class="warning-box">
+    <div class="warning-title">本件では配偶者居住権は成立しない</div>
+    本件事例の所有関係：<br>
+    ・建物：<strong>長男が2/3、被相続人（夫）が1/3</strong>の共有<br>
+    ・土地：<strong>被相続人（夫）の単独所有</strong><br>
     <br>
-    <strong>(3) 長男との生前合意・買取交渉</strong>：長男の建物2/3持分を夫が生前に買い取って単独所有にした上で、配偶者居住権を設定できる状態にしておく方法。<br>
+    建物が長男（配偶者以外の者）と共有されているため、民法1028条第1項ただし書きにより、<strong>夫が亡くなった場合に妻（お母様）の配偶者居住権は成立しません</strong>。<br>
     <br>
-    <strong>(4) 使用貸借契約の設定</strong>：夫の生前に長男との間で、妻が居住建物を無償で使用できる旨の使用貸借契約を結ぶ方法。ただし、契約の効力・継続性には注意が必要。<br>
+    土地が被相続人の単独所有であっても、建物共有により配偶者居住権自体が成立しないため、敷地利用権も発生しません。遺言書で配偶者居住権を設定しようとしても民法上無効です。
+  </div>
+
+  <h3>相続税法上の影響</h3>
+  <p>配偶者居住権が成立しない場合、相続税法上は以下のとおり扱われます。</p>
+  <ul class="feature-list">
+    <li><strong>相続税法23条の2（配偶者居住権等の評価）は適用されない</strong>。同条は配偶者居住権が成立する場合の評価規定のため、成立しない本件では使用しない</li>
+    <li>建物：財産評価基本通達89により通常評価（被相続人持分1/3が課税対象）</li>
+    <li>土地：財産評価基本通達13以下により通常評価（100%が課税対象）</li>
+    <li>小規模宅地等の特例（租税特別措置法69条の4）は別枠で適用可能。配偶者は取得者要件を無条件充足するため、遺産分割で配偶者が土地を取得する設計で特定居住用宅地等の特例を適用可能（ただし長男の居住状況・使用関係により適用面積が変動する可能性あり）</li>
+  </ul>
+
+  <h3>配偶者短期居住権（民法1037条）は成立する</h3>
+
+  <div class="point-box">
+    <div class="point-title">配偶者短期居住権なら本件でも成立する</div>
+    配偶者短期居住権（民法1037条）には、配偶者居住権（同1028条）のような共有制限規定（ただし書き）がありません。そのため、本件のように建物が第三者と共有であっても、配偶者短期居住権は成立します。<br>
     <br>
-    いずれの方法も、長男との関係性・税務・登記実務を踏まえた総合的な判断が必要です。弁護士・税理士への相談が不可欠です。
+    <strong>存続期間</strong>：<br>
+    ・<u>居住建物が配偶者を含む共同相続人間で遺産分割される場合</u>：遺産分割により居住建物の帰属が確定した日、または相続開始の時から6か月を経過する日のいずれか<strong>遅い日</strong>まで（民法1037条1項1号）<br>
+    ・<u>配偶者居住権を遺贈等により取得した者以外が建物を取得した場合</u>：取得者による消滅申入れから6か月（同項2号）<br>
+    <br>
+    <strong>限界</strong>：<br>
+    ・登記制度なし → 対抗力がない（建物譲受人に対抗できない）<br>
+    ・効力は「配偶者が無償で使用していた部分」に限定される可能性<br>
+    ・あくまで短期的な保護のみで、終身の保護にはならない
+  </div>
+
+  <h3>本件で妻の居住を確保するための代替策</h3>
+
+  <div class="point-box">
+    <div class="point-title">長男との折り合いが悪い場合の対応策</div>
+    配偶者居住権が成立しない以上、妻（お母様）の居住を確保するためには、以下のいずれかの対応を検討する必要があります。<br>
+    <br>
+    <strong>(1) 長男の建物持分2/3を夫が生前に買い取る</strong>：相続開始時点で夫の単独所有状態にしておけば、遺言書で配偶者居住権を設定可能。ただし、買取資金の負担、長男への譲渡所得課税、買取価額の合理性（低額だと贈与税リスク）の検討が必要。<br>
+    <br>
+    <strong>(2) 長男の建物持分2/3を夫への生前贈与で移転</strong>：贈与税負担が極めて大きく現実的には困難。相続時精算課税の活用や持分の段階的移転も検討余地あり。<br>
+    <br>
+    <strong>(3) 遺言書で夫の建物持分1/3を妻に遺贈</strong>：相続後は「長男2/3・妻1/3」の共有となり、配偶者居住権は設定できないが、妻は共有者として持分に応じた使用権（民法249条）を持つことになる。長男との合意形成に依存。<br>
+    <br>
+    <strong>(4) 家族信託の設定</strong>：信託契約により、夫の建物持分1/3について受益者を妻、帰属権利者を長男に設定する方法。妻の居住を信託契約で守ることができる。登記・税務実務が複雑のため専門家関与必須。<br>
+    <br>
+    <strong>(5) 使用貸借契約の設定</strong>：夫の生前に長男との間で、妻が居住建物を無償で使用できる旨の使用貸借契約を結ぶ方法。ただし、対抗力なし、長男による一方的解除リスクあり。<br>
+    <br>
+    <strong>(6) 配偶者短期居住権による暫定対応</strong>：本件でも成立する配偶者短期居住権を活用し、遺産分割までの間（最低6か月）の居住は法的に確保。その後の長期居住は上記対応策のいずれかで補完。<br>
+    <br>
+    いずれの方法も、長男との関係性・資金・税務・登記実務を踏まえた総合的な判断が必要です。<strong>弁護士・税理士への相談が不可欠</strong>です。
   </div>
 
   <div class="highlight-box">
     <strong>以下セクション2〜8の計算例について</strong><br>
-    以下の計算例は、<strong>仮に配偶者居住権が設定できた場合</strong>の相続税評価のシミュレーションです。本件のような共有状態では配偶者居住権は成立しないため、実際の申告には使えません。<br>
-    ただし、以下の2つの場合には、以下の計算が実際の評価として利用できます：<br>
+    以下の計算例は、<strong>仮に配偶者居住権が設定できた場合</strong>の相続税評価のシミュレーションです。本件のような共有状態では配偶者居住権は成立しないため、実際の相続税申告にはそのまま使えません。<br>
+    <br>
+    ただし、以下の2つの場合には計算例が実際の評価として利用できます：<br>
     (a) 相続開始までに建物が単独所有の状態になっている場合（長男の持分を買い取り済み、または長男が持分を贈与した場合）<br>
     (b) 参考・学習目的として、配偶者居住権の評価メカニズムを理解する場合
   </div>
-</div>
+</details>
 
 <!-- セクション2 -->
-<div class="section" id="sec2">
-  <h2><span class="num">2</span> 相続税法の条文（相続税法23条の2）</h2>
+<details class="section" id="sec2">
+  <summary><span class="num">2</span> 相続税法の条文（相続税法23条の2）</summary>
 
   <p>配偶者居住権等の相続税評価は、<strong>相続税法23条の2</strong>に規定されています。この条文は<strong>4項</strong>で構成されており、建物と土地のそれぞれについて「配偶者が取得する部分」と「所有者が取得する部分」の4つの評価額を計算します。</p>
 
@@ -498,11 +647,11 @@
     <tr><td>第3項</td><td>敷地利用権の価額</td><td>配偶者が土地を使う権利の評価</td></tr>
     <tr><td>第4項</td><td>敷地の所有権の価額</td><td>配偶者居住権付き土地の所有権評価</td></tr>
   </table>
-</div>
+</details>
 
 <!-- セクション3 -->
-<div class="section" id="sec3">
-  <h2><span class="num">3</span> 計算に必要な用語の説明</h2>
+<details class="section" id="sec3">
+  <summary><span class="num">3</span> 計算に必要な用語の説明</summary>
 
   <h3>建物の時価</h3>
   <p><strong>固定資産税評価額</strong>を使います。（配偶者居住権が設定されていないものとした場合の評価額）</p>
@@ -553,11 +702,11 @@
     ・<strong>小規模宅地等の特例</strong>の限度面積判定（330㎡等）← セクション8参照<br>
     ・土地の相続税評価額を算出する過程（路線価×地積）—ただし評価額が既に算出されていれば不要
   </div>
-</div>
+</details>
 
 <!-- セクション4 -->
-<div class="section" id="sec4">
-  <h2><span class="num">4</span> 計算式（4つの評価額）</h2>
+<details class="section" id="sec4">
+  <summary><span class="num">4</span> 計算式（4つの評価額）</summary>
 
   <h3>A. 配偶者居住権の価額（相続税法23条の2 第1項）</h3>
   <div class="formula-box">
@@ -581,11 +730,11 @@
   <div class="formula-box">
     <div class="formula">敷地所有権 = 土地の時価 &minus; 敷地利用権の価額</div>
   </div>
-</div>
+</details>
 
 <!-- セクション5 -->
-<div class="section" id="sec5">
-  <h2><span class="num">5</span> 具体的な計算例</h2>
+<details class="section" id="sec5">
+  <summary><span class="num">5</span> 具体的な計算例</summary>
 
   <div class="highlight-box">
     <strong>この計算例は、実際の評価明細書に基づく具体事例です。</strong><br>
@@ -723,11 +872,11 @@
     本例のように、<strong>建物が共有・土地が単独所有</strong>のケースでは、敷地利用権の計算で建物持分（1/3）と土地持分（1）の<strong>小さい方（=1/3）</strong>を採用します。配偶者居住権は建物に付随する権利であり、建物持分を超えて土地を使う権利は発生しないためです。<br>
     結果、敷地利用権は「建物持分相当分（1/3）の土地時価」に複利現価率を適用した額となり、残りの敷地（土地全体評価額−敷地利用権）が相続人の敷地所有権（<strong>9,279,284円</strong>）として課税対象となります。
   </div>
-</div>
+</details>
 
 <!-- セクション6 -->
-<div class="section" id="sec6">
-  <h2><span class="num">6</span> 複利現価率の早見表（法定利率3%の場合）</h2>
+<details class="section" id="sec6">
+  <summary><span class="num">6</span> 複利現価率の早見表（法定利率3%の場合）</summary>
 
   <table>
     <tr><th>存続年数</th><th style="text-align:right;">複利現価率</th></tr>
@@ -742,11 +891,11 @@
     <tr><td>30年</td><td class="amount">0.412</td></tr>
   </table>
   <p style="font-size:0.9rem; color:var(--text-light);">※存続年数が長いほど複利現価率は小さくなり、敷地利用権の価額は大きくなります。</p>
-</div>
+</details>
 
 <!-- セクション7 -->
-<div class="section" id="sec7">
-  <h2><span class="num">7</span> 特殊なケース・注意点</h2>
+<details class="section" id="sec7">
+  <summary><span class="num">7</span> 特殊なケース・注意点</summary>
 
   <h3>建物が古い場合（残存耐用年数 &le; 0）</h3>
   <p>残存耐用年数がゼロ以下の場合、配偶者居住権の価額は<strong>建物の時価と同額</strong>になります。つまり、建物所有権の価額はゼロです。古い建物ほど配偶者居住権の価値が高くなる仕組みです。</p>
@@ -766,11 +915,11 @@
 
   <h3>小規模宅地等の特例との関係</h3>
   <p>配偶者居住権が設定された敷地についても、要件を満たせば<strong>小規模宅地等の特例（最大80%減額）</strong>を適用できます。ただし、敷地利用権と敷地所有権のそれぞれについて要件の判定が行われ、面積の按分方法にも特殊なルールがあります。詳しくは<a href="#sec8">次のセクション8</a>を参照してください。</p>
-</div>
+</details>
 
 <!-- セクション8 -->
-<div class="section" id="sec8">
-  <h2><span class="num">8</span> 小規模宅地等の特例との関係（面積按分）</h2>
+<details class="section" id="sec8">
+  <summary><span class="num">8</span> 小規模宅地等の特例との関係（面積按分）</summary>
 
   <p>配偶者居住権を設定した場合、<strong>敷地利用権（配偶者取得）</strong>と<strong>敷地所有権（子等取得）</strong>のそれぞれについて、小規模宅地等の特例（特定居住用宅地等の場合330㎡まで80%減額）を適用できる可能性があります。ここでは、特例適用時の面積の考え方を整理します。</p>
 
@@ -1049,11 +1198,11 @@
     (6) 本事例（子等の居住用要件不充足）では、戦略③（併用）により<strong>減額額 3,310,892円</strong>が最有利。<br>
     (7) 取得者の設計・配偶者税額軽減・二次相続まで含めた長期的な有利判定が重要。
   </div>
-</div>
+</details>
 
 <!-- セクション9 -->
-<div class="section" id="sec9">
-  <h2><span class="num">9</span> 参考条文・通達等</h2>
+<details class="section" id="sec9">
+  <summary><span class="num">9</span> 参考条文・通達等</summary>
 
   <h3>法律</h3>
   <ul class="ref-list">
@@ -1087,7 +1236,7 @@
     <li>法定利率は令和11年3月31日まで年3%が維持されることが確認済みです。</li>
     <li>令和6年1月1日以後に取得した区分所有マンションは評価方法が変更されており（No.4667）、配偶者居住権の計算の基礎となる建物・土地の時価に影響する場合があります。</li>
   </ul>
-</div>
+</details>
 
 <!-- フッター -->
 <div class="footer">
@@ -1098,5 +1247,54 @@
 </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 目次リンククリック時：対象セクションを展開
+  document.querySelectorAll('.toc a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var href = link.getAttribute('href');
+      if (href && href.indexOf('#') === 0) {
+        var target = document.getElementById(href.substring(1));
+        if (target && target.tagName.toLowerCase() === 'details') {
+          target.open = true;
+          // スムーススクロール
+          e.preventDefault();
+          setTimeout(function() {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.replaceState(null, '', href);
+          }, 50);
+        }
+      }
+    });
+  });
+
+  // URLハッシュによるページ読み込み時：対象セクションを展開
+  if (window.location.hash) {
+    var target = document.getElementById(window.location.hash.substring(1));
+    if (target && target.tagName.toLowerCase() === 'details') {
+      target.open = true;
+      setTimeout(function() {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }
+
+  // すべて開く／すべて閉じる
+  var expandBtn = document.getElementById('expand-all');
+  var collapseBtn = document.getElementById('collapse-all');
+  if (expandBtn) {
+    expandBtn.addEventListener('click', function() {
+      document.querySelectorAll('details.section').forEach(function(d) { d.open = true; });
+    });
+  }
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', function() {
+      document.querySelectorAll('details.section').forEach(function(d) { d.open = false; });
+    });
+  }
+});
+</script>
+
 </body>
 </html>
